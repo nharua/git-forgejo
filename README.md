@@ -67,6 +67,29 @@ Since `./postgres-init` is mounted directly to `/docker-entrypoint-initdb.d` ins
 
 ---
 
+## 🔄 Syncing Changes from Development
+
+To keep the `main` branch 100% clean and free of Harness/agent metadata files, **never run `git merge dev/forgejo` directly on `main`**. 
+
+Instead, use **Workflow A (Cherry-Pick Files)** to pull only the updated deployment configs from the development branch:
+
+### How to Sync:
+```bash
+# 1. Switch to your clean production/deployment branch
+git checkout main
+
+# 2. Extract only the updated deployment files from the dev branch
+git checkout dev/forgejo -- docker-compose.yml nginx/nginx.conf script/backup.sh script/gen-certs.sh .env.example .gitignore README.md docs/ARCHITECTURE.md
+
+# 3. Review the staged files to ensure no Harness files were touched
+git status
+
+# 4. Commit the synced configurations directly to main
+git commit -m "sync: pull latest deployment configs from dev/forgejo"
+```
+
+---
+
 ## 🤖 The Agent Operating Harness
 
 This repository is built as an **agent-ready workspace**. If you are pair programming with a coding agent (such as Antigravity, Claude Code, or Codex), the agent has access to a structured operational model.
