@@ -25,7 +25,35 @@ Before launching Nginx, generate secure local self-signed SSL certificates for `
 This automatically initializes the private key (`nginx/certs/forgejo.key`) and the certificate (`nginx/certs/forgejo.crt`) with full Subject Alternative Name (SAN) support to satisfy modern browsers.
 
 ### Step 3: Boot Services
-Start the multi-container topology in detached mode:
+
+Before starting the containers, verify that the host's port `22` is free, as it is mapped directly to the Forgejo server container:
+```bash
+# Check if host port 22 is already in use
+lsof -i :22 -sTCP:LISTEN
+# Or:
+nc -z localhost 22
+```
+
+> [!IMPORTANT]
+> If port `22` is already in use (typically by the host's SSH server `sshd`), you must free it up to let Forgejo take over port 22, allowing standard Git clone links without custom port suffixes.
+> 
+> To move your host's SSH service to port `2022`:
+> 1. Open the host SSH daemon configuration:
+>    ```bash
+>    sudo nano /etc/ssh/sshd_config
+>    ```
+> 2. Change the line `Port 22` or `#Port 22` to:
+>    ```text
+>    Port 2022
+>    ```
+> 3. Restart the host's SSH daemon:
+>    ```bash
+>    sudo systemctl restart sshd
+>    # Or on older/Debian-based systems: sudo systemctl restart ssh
+>    ```
+>    *(⚠️ **Note:** Keep your current terminal connection active and test connecting on the new port `2022` in a new window before logging out, ensuring you aren't locked out!)*
+
+Once the host's port 22 is free, boot the services in detached mode:
 ```bash
 docker compose up -d
 ```
