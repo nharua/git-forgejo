@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # --- CẤU HÌNH ---
-DOMAIN="forgejo.vbtechx.com"
+DOMAIN="forgejo.git-serv.local"
 CERT_DIR="./nginx/certs"
 KEY_FILE="$CERT_DIR/forgejo.key"
 CRT_FILE="$CERT_DIR/forgejo.crt"
@@ -17,7 +17,7 @@ echo "=== [2/3] Đang khởi tạo SSL Certificate tự ký cho $DOMAIN... ==="
 openssl req -x509 -nodes -days $DAYS -newkey rsa:2048 \
   -keyout "$KEY_FILE" \
   -out "$CRT_FILE" \
-  -subj "/C=VN/ST=Hanoi/L=Hanoi/O=VBTechX/OU=IT/CN=$DOMAIN" \
+  -subj "/C=VN/ST=Hanoi/L=Hanoi/O=GitServ/OU=IT/CN=$DOMAIN" \
   -addext "subjectAltName=DNS:$DOMAIN,DNS:localhost,IP:127.0.0.1" 2>/dev/null
 
 if [ $? -eq 0 ]; then
