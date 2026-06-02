@@ -18,7 +18,7 @@ id
 Ensure the `FORGEJO_UID` and `FORGEJO_GID` values inside the root [.env](.env) match your terminal output (default is `1000:1000`). This aligns filesystem permissions for Docker persistent volumes.
 
 ### Step 2: Generate SSL Certificates
-Before launching Nginx, generate secure local self-signed SSL certificates for `forgejo.vbtechx.com`:
+Before launching Nginx, generate secure local self-signed SSL certificates for `forgejo.git-serv.local`:
 ```bash
 ./script/gen-certs.sh
 ```
@@ -60,7 +60,7 @@ docker compose up -d
 Docker Compose will download the images, build the bridge network, mount the host storage paths, and orchestrate the service boot order.
 
 ### Step 4: Finalize Setup
-- Open your browser and navigate to `https://forgejo.vbtechx.com`.
+- Open your browser and navigate to `https://forgejo.git-serv.local`.
 - Complete the initial web installer (specify `db` as the Database Host and input the Postgres credentials from your [.env](.env) file).
 - The host port `22` is mapped directly to the Forgejo server container. This allows standard Git clone URLs without needing custom SSH ports in your git clients.
 

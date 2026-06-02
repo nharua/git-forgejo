@@ -42,7 +42,7 @@ The infrastructure is defined entirely in the root [docker-compose.yml](../docke
 ## 3. Boundary & Network Rules
 
 ### A. Host Boundary
-- **Prism SSH (Port 22):** Exposed directly from the Forgejo container to the host network. This enables clean, default SSH clone URLs (e.g., `git@forgejo.vbtechx.com:username/repo.git`) without requiring custom SSH ports in client setups.
+- **Prism SSH (Port 22):** Exposed directly from the Forgejo container to the host network. This enables clean, default SSH clone URLs (e.g., `git@forgejo.git-serv.local:username/repo.git`) without requiring custom SSH ports in client setups.
 - **Web Ports (80 & 443):** Routed strictly through the Nginx reverse proxy. No direct web requests can bypass the proxy to access the Forgejo server container port `3000` directly.
 
 ### B. Internal Network
@@ -55,8 +55,8 @@ The infrastructure is defined entirely in the root [docker-compose.yml](../docke
 
 The reverse proxy is configured in [nginx/nginx.conf](../nginx/nginx.conf):
 
-- **Domain Binding:** `forgejo.vbtechx.com`
-- **HTTP Enforcement:** Traffic on port `80` is automatically redirected using HTTP `301 Permanent Redirect` to `https://forgejo.vbtechx.com`.
+- **Domain Binding:** `forgejo.git-serv.local`
+- **HTTP Enforcement:** Traffic on port `80` is automatically redirected using HTTP `301 Permanent Redirect` to `https://forgejo.git-serv.local`.
 - **SSL Termination:**
   - Protocols: Restricted to `TLSv1.2` and `TLSv1.3`.
   - Certificates: Read-only mounts from `./nginx/certs/forgejo.crt` and `./nginx/certs/forgejo.key`.
