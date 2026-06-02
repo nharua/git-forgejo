@@ -15,7 +15,7 @@ Check your active host user's UID and GID by executing:
 ```bash
 id
 ```
-Ensure the `FORGEJO_UID` and `FORGEJO_GID` values inside the root [.env](file:///home/rua/myWork/github/git-forgejo/.env) match your terminal output (default is `1000:1000`). This aligns filesystem permissions for Docker persistent volumes.
+Ensure the `FORGEJO_UID` and `FORGEJO_GID` values inside the root [.env](.env) match your terminal output (default is `1000:1000`). This aligns filesystem permissions for Docker persistent volumes.
 
 ### Step 2: Generate SSL Certificates
 Before launching Nginx, generate secure local self-signed SSL certificates for `forgejo.vbtechx.com`:
@@ -61,14 +61,14 @@ Docker Compose will download the images, build the bridge network, mount the hos
 
 ### Step 4: Finalize Setup
 - Open your browser and navigate to `https://forgejo.vbtechx.com`.
-- Complete the initial web installer (specify `db` as the Database Host and input the Postgres credentials from your [.env](file:///home/rua/myWork/github/git-forgejo/.env) file).
+- Complete the initial web installer (specify `db` as the Database Host and input the Postgres credentials from your [.env](.env) file).
 - The host port `22` is mapped directly to the Forgejo server container. This allows standard Git clone URLs without needing custom SSH ports in your git clients.
 
 ---
 
 ## 📦 Container Topology & Ports
 
-The infrastructure is defined in [docker-compose.yml](file:///home/rua/myWork/github/git-forgejo/docker-compose.yml):
+The infrastructure is defined in [docker-compose.yml](docker-compose.yml):
 
 - **`nginx` (Nginx reverse proxy):** Listens on host port `80` (redirects strictly to HTTPS) and `443` (SSL termination).
 - **`server` (Forgejo core):** Listens on container port `3000` (web app proxied internally) and host port `22` (SSH clone).
@@ -123,8 +123,8 @@ git commit -m "sync: pull latest deployment configs from dev/forgejo"
 This repository is built as an **agent-ready workspace**. If you are pair programming with a coding agent (such as Antigravity, Claude Code, or Codex), the agent has access to a structured operational model.
 
 ### Guidelines for Agents
-- **Instructions:** Read [AGENTS.md](file:///home/rua/myWork/github/git-forgejo/AGENTS.md) and [docs/HARNESS.md](file:///home/rua/myWork/github/git-forgejo/docs/HARNESS.md) before implementing changes.
-- **Intake Gate:** Classify every work request using [docs/FEATURE_INTAKE.md](file:///home/rua/myWork/github/git-forgejo/docs/FEATURE_INTAKE.md) and record the classification with `harness-cli intake`.
+- **Instructions:** Read [AGENTS.md](AGENTS.md) and [docs/HARNESS.md](docs/HARNESS.md) before implementing changes.
+- **Intake Gate:** Classify every work request using [docs/FEATURE_INTAKE.md](docs/FEATURE_INTAKE.md) and record the classification with `harness-cli intake`.
 - **Durable Layer:** Record traces and verify expectations using the pre-compiled Rust utility:
   ```bash
   scripts/bin/harness-cli query stats
