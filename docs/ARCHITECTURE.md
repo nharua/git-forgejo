@@ -29,7 +29,7 @@ graph TD
 
 ## 2. Technology Stack & Container Specifications
 
-The infrastructure is defined entirely in the root [docker-compose.yml](file:///home/rua/myWork/github/git-forgejo/docker-compose.yml) and configured through [.env](file:///home/rua/myWork/github/git-forgejo/.env).
+The infrastructure is defined entirely in the root [docker-compose.yml](../docker-compose.yml) and configured through [.env](../.env).
 
 | Container Service | Docker Image | Network Port | Host Exposure | Primary Purpose |
 | :--- | :--- | :---: | :---: | :--- |
@@ -53,7 +53,7 @@ The infrastructure is defined entirely in the root [docker-compose.yml](file:///
 
 ## 4. Reverse Proxy & SSL Configuration
 
-The reverse proxy is configured in [nginx/nginx.conf](file:///home/rua/myWork/github/git-forgejo/nginx/nginx.conf):
+The reverse proxy is configured in [nginx/nginx.conf](../nginx/nginx.conf):
 
 - **Domain Binding:** `forgejo.vbtechx.com`
 - **HTTP Enforcement:** Traffic on port `80` is automatically redirected using HTTP `301 Permanent Redirect` to `https://forgejo.vbtechx.com`.
@@ -80,13 +80,13 @@ git-forgejo/
 ```
 
 > [!IMPORTANT]
-> User UID/GID ownership of file layers is aligned to the host user running Docker by specifying `FORGEJO_UID` and `FORGEJO_GID` in the [.env](file:///home/rua/myWork/github/git-forgejo/.env) configuration (default `1000:1000`).
+> User UID/GID ownership of file layers is aligned to the host user running Docker by specifying `FORGEJO_UID` and `FORGEJO_GID` in the [.env](../.env) configuration (default `1000:1000`).
 
 ---
 
 ## 6. Backup & Recovery Subsystem
 
-Operational state backup is managed by the shell script at [script/backup.sh](file:///home/rua/myWork/github/git-forgejo/script/backup.sh).
+Operational state backup is managed by the shell script at [script/backup.sh](../script/backup.sh).
 
 ### The Backup Pipeline:
 1. **Database Dump:** 
@@ -110,6 +110,6 @@ Due to the mount mapping `./postgres-init:/docker-entrypoint-initdb.d:ro`, recov
 
 The development, trace tracking, and decision history of this project are managed by a local SQLite-based database (`harness.db`) and a compiled binary utility.
 
-- **Cli Tool:** [scripts/bin/harness-cli](file:///home/rua/myWork/github/git-forgejo/scripts/bin/harness-cli)
-- **Database Schema:** Located in [scripts/schema/001-init.sql](file:///home/rua/myWork/github/git-forgejo/scripts/schema/001-init.sql) and [scripts/schema/002-story-verify.sql](file:///home/rua/myWork/github/git-forgejo/scripts/schema/002-story-verify.sql).
-- **Decisions Log:** Located under [docs/decisions/](file:///home/rua/myWork/github/git-forgejo/docs/decisions/).
+- **Cli Tool:** [scripts/bin/harness-cli](../scripts/bin/harness-cli)
+- **Database Schema:** Located in [scripts/schema/001-init.sql](../scripts/schema/001-init.sql) and [scripts/schema/002-story-verify.sql](../scripts/schema/002-story-verify.sql).
+- **Decisions Log:** Located under [docs/decisions/](decisions/).
