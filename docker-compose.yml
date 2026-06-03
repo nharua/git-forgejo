@@ -31,7 +31,7 @@ services:
     restart: always
     environment:
       - POSTGRES_USER=forgejo
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_PASSWORD=${FORGEJO_DB_PASSWORD}
       - POSTGRES_DB=forgejo
     networks:
       - forgejo
