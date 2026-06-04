@@ -3,6 +3,7 @@
 # --- CẤU HÌNH ---
 BACKUP_DIR="/app/forgejo/backups"
 INIT_DIR="/app/forgejo/postgres-init"
+TEMP_DIR="/app/forgejo/backup_tmp"
 KEEP_DAYS=7
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 BACKUP_NAME="forgejo_backup_$TIMESTAMP.tar.gz"
@@ -10,7 +11,7 @@ BACKUP_NAME="forgejo_backup_$TIMESTAMP.tar.gz"
 # Chuyển vào thư mục chứa dự án để đảm bảo đường dẫn tương đối chạy đúng
 cd /app/forgejo
 
-echo "=== [1/3] Đang dump Database Postgres... ==="
+echo "=== [1/4] Đang dump Database Postgres... ==="
 # Tạo thư mục postgres-init thuộc sở hữu của user forgejo trước
 mkdir -p $INIT_DIR
 
@@ -18,16 +19,48 @@ mkdir -p $INIT_DIR
 # Tránh hoàn toàn việc đụng vào thư mục postgres-data đang bị khóa quyền
 docker compose exec -T db pg_dumpall -U forgejo > $INIT_DIR/init.sql
 
-echo "=== [2/3] Đang đóng gói dữ liệu và cấu hình... ==="
+echo "=== [2/4] Chuẩn bị thư mục tạm để đóng gói... ==="
+# Xóa thư mục tạm cũ nếu có
+rm -rf $TEMP_DIR
+mkdir -p $TEMP_DIR
+
+# Tạo cấu trúc thư mục tạm tương đương với dự án gốc
+mkdir -p $TEMP_DIR/forgejo-data
+
+# Copy các thư mục và file thuộc sở hữu của forgejo sang thư mục tạm
+cp -rp /app/forgejo/forgejo-data/git $TEMP_DIR/forgejo-data/
+cp -rp /app/forgejo/forgejo-data/gitea $TEMP_DIR/forgejo-data/
+
+# Dùng docker cp để copy thư mục ssh của container (tránh lỗi Permission denied trên host)
+docker cp forgejo:/data/ssh $TEMP_DIR/forgejo-data/ssh
+
+# Copy các file và thư mục cấu hình khác
+cp -p /app/forgejo/docker-compose.yml $TEMP_DIR/
+if [ -f /app/forgejo/.env ]; then
+    cp -p /app/forgejo/.env $TEMP_DIR/
+fi
+if [ -d /app/forgejo/nginx ]; then
+    cp -rp /app/forgejo/nginx $TEMP_DIR/
+fi
+if [ -d /app/forgejo/postgres-init ]; then
+    cp -rp /app/forgejo/postgres-init $TEMP_DIR/
+fi
+if [ -d /app/forgejo/script ]; then
+    cp -rp /app/forgejo/script $TEMP_DIR/
+fi
+
+echo "=== [3/4] Đang đóng gói dữ liệu và cấu hình... ==="
 # Tạo thư mục chứa các file backup nén nếu chưa có
 mkdir -p $BACKUP_DIR
 
-# Nén toàn bộ thư mục dự án thành file .tar.gz
-# --exclude='./backups': Không nén đè chính thư mục chứa các file backup cũ
-# --exclude='./postgres-data/*': Chỉ nén vỏ thư mục rỗng, không nén data gốc của Postgres vì đã có file init.sql thay thế
-tar --exclude='./backups' --exclude='./postgres-data/*' -czf $BACKUP_DIR/$BACKUP_NAME .
+# Nén thư mục tạm thành file .tar.gz
+# -C $TEMP_DIR .: Chỉ đóng gói các file bên trong thư mục tạm, đảm bảo cấu trúc thư mục giải nén chuẩn
+tar -czf $BACKUP_DIR/$BACKUP_NAME -C $TEMP_DIR .
 
-echo "=== [3/3] Dọn dẹp các bản backup cũ hơn $KEEP_DAYS ngày... ==="
+# Xóa thư mục tạm sau khi hoàn tất
+rm -rf $TEMP_DIR
+
+echo "=== [4/4] Dọn dẹp các bản backup cũ hơn $KEEP_DAYS ngày... ==="
 # Tìm và xóa các file backup đã quá 7 ngày để tiết kiệm dung lượng ổ cứng
 find $BACKUP_DIR -type f -name "forgejo_backup_*.tar.gz" -mtime +$KEEP_DAYS -exec rm {} \;
 
