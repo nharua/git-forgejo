@@ -1,5 +1,6 @@
 #!/bin/bash
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# Demo update for Isssue #1
 
 # --- CẤU HÌNH ---
 BACKUP_DIR="/app/forgejo/backups"
