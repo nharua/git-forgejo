@@ -21,4 +21,5 @@ nginx/certs/
 # Environment credentials (contains passwords and private keys)
 .env
 
-
+# Backup files
+backups/
